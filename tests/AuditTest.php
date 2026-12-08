@@ -77,6 +77,23 @@ class AuditTest extends TestCase
         $this->assertNull($audit->resolveInternal('https://ailleurs.fr/projet'));
     }
 
+    public function testResolvesPageAndFileUuidLinks(): void
+    {
+        $audit = new Audit($this->app(['site' => ['children' => [
+            [
+                'slug'     => 'projet',
+                'template' => 'default',
+                'content'  => ['title' => 'Projet', 'uuid' => 'pppppppppppppppp'],
+                'files'    => [['filename' => 'vue.jpg', 'content' => ['uuid' => 'ffffffffffffffff']]],
+            ],
+        ]]]));
+
+        $this->assertSame('ok', $audit->resolveInternal('page://pppppppppppppppp')['level']);
+        $this->assertSame('/projet', $audit->resolveInternal('page://pppppppppppppppp')['label']);
+        $this->assertSame('ok', $audit->resolveInternal('file://ffffffffffffffff')['level']);
+        $this->assertSame('link_uuid', $audit->resolveInternal('page://introuvable000000')['key']);
+    }
+
     public function testTheFrontEndAddressIsInternalToo(): void
     {
         $audit = new Audit($this->app([

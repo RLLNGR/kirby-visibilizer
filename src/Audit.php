@@ -355,7 +355,7 @@ class Audit
     {
         // page://… / file://…
         if (preg_match('#^(page|file)://#', $href)) {
-            $model = Uuid::for($href)?->model();
+            $model = Uuid::from($href)?->model();
 
             if (!$model) {
                 return ['internal' => true, 'label' => $href, 'level' => 'error', 'code' => 404, 'key' => 'link_uuid'];
